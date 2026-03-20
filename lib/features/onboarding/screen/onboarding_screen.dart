@@ -1,9 +1,11 @@
+import 'package:farmer_eats/core/constants/assets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:farmer_eats/core/di/service_locator.dart';
 import 'package:farmer_eats/core/router/app_router.dart';
 import 'package:farmer_eats/features/onboarding/bloc/onboarding_cubit.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 class OnboardingScreen extends StatelessWidget {
   const OnboardingScreen({super.key});
@@ -37,146 +39,197 @@ class _OnboardingViewState extends State<_OnboardingView> {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
     return Scaffold(
-      body: SafeArea(
-        child: BlocBuilder<OnboardingCubit, OnboardingState>(
-          builder: (context, state) {
-            return Column(
-              children: [
-                Expanded(
-                  child: PageView(
-                    controller: _pageController,
-                    onPageChanged: (page) {
-                      context.read<OnboardingCubit>().onPageChanged(page);
-                    },
-                    children: [
-                      _OnboardingPage(
-                        icon: Icons.agriculture,
-                        title: 'Fresh From the Farm',
-                        description:
-                            'Get fresh, locally sourced produce delivered straight from farms near you.',
-                      ),
-                      _OnboardingPage(
-                        icon: Icons.delivery_dining,
-                        title: 'Fast Delivery',
-                        description:
-                            'Quick and reliable delivery to your doorstep, keeping everything fresh.',
-                      ),
-                      _OnboardingPage(
-                        icon: Icons.handshake,
-                        title: 'Support Local Farmers',
-                        description:
-                            'Every purchase directly supports local farmers and sustainable agriculture.',
-                      ),
-                    ],
-                  ),
+      backgroundColor: Colors.white,
+      body: BlocBuilder<OnboardingCubit, OnboardingState>(
+        builder: (context, state) {
+          return Column(
+            children: [
+              Expanded(
+                child: PageView(
+                  controller: _pageController,
+                  onPageChanged: (page) {
+                    context.read<OnboardingCubit>().onPageChanged(page);
+                  },
+                  children: [
+                    _OnboardingPage(
+                      svgPath: Assets.onboarding1,
+                      title: 'Quality',
+                      description:
+                          'Sell your farm fresh products directly to consumers, cutting out the middleman and reducing emissions of the global supply chain.',
+                      colorScheme: Color(0xFF5EA25F),
+                    ),
+                    _OnboardingPage(
+                      svgPath: Assets.onboarding2,
+                      title: 'Convenient',
+                      description:
+                          'Our team of delivery drivers will make sure your orders are picked up on time and promptly delivered to your customers.',
+                      colorScheme: Color(0xFFD5715B),
+                    ),
+                    _OnboardingPage(
+                      svgPath: Assets.onboarding3,
+                      title: 'Local',
+                      description:
+                          "We love the earth and know you do too! Join us in reducing our local carbon footprint one order at a time.",
+                      colorScheme: Color(0xFFF8C569),
+                    ),
+                  ],
                 ),
+              ),
 
-                // Page indicator
-                Padding(
-                  padding: EdgeInsets.symmetric(vertical: 24.h),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(
-                      OnboardingCubit.totalPages,
-                      (index) => AnimatedContainer(
-                        duration: const Duration(milliseconds: 300),
-                        margin: EdgeInsets.symmetric(horizontal: 4.w),
-                        height: 8.h,
-                        width: state.currentPage == index ? 24.w : 8.w,
-                        decoration: BoxDecoration(
-                          color: state.currentPage == index
-                              ? colorScheme.primary
-                              : colorScheme.primary.withValues(alpha: 0.3),
-                          borderRadius: BorderRadius.circular(4.r),
-                        ),
-                      ),
+              // Page indicator
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(
+                  OnboardingCubit.totalPages,
+                  (index) => AnimatedContainer(
+                    duration: const Duration(milliseconds: 300),
+                    margin: EdgeInsets.symmetric(horizontal: 4.w),
+                    height: 6.h,
+                    width: state.currentPage == index ? 12.w : 6.w,
+                    decoration: BoxDecoration(
+                      color: Colors.black,
+                      borderRadius: BorderRadius.circular(4.r),
                     ),
                   ),
                 ),
+              ),
+              SizedBox(height: 40.h),
 
-                // Action button
-                Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 24.w,
-                    vertical: 16.h,
+              // Action button
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 300),
+                margin: EdgeInsets.symmetric(horizontal: 24.w),
+
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(100.r),
+                  color: switch (state.currentPage) {
+                    0 => Color(0xFF5EA25F),
+                    1 => Color(0xFFD5715B),
+                    2 => Color(0xFFF8C569),
+                    _ => Colors.black,
+                  },
+                ),
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.transparent,
+                    padding: EdgeInsets.symmetric(
+                      vertical: 12.h,
+                      horizontal: 24.w,
+                    ),
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    splashFactory: NoSplash.splashFactory,
+                    shadowColor: Colors.transparent,
                   ),
-                  child: ElevatedButton(
-                    onPressed: () async {
-                      if (state.isLastPage) {
-                        await context
-                            .read<OnboardingCubit>()
-                            .completeOnboarding();
-                        if (context.mounted) {
-                          Navigator.pushReplacementNamed(
-                            context,
-                            AppRouter.login,
-                          );
-                        }
-                      } else {
-                        _pageController.nextPage(
-                          duration: const Duration(milliseconds: 300),
-                          curve: Curves.easeInOut,
+
+                  onPressed: () async {
+                    if (state.isLastPage) {
+                      await context
+                          .read<OnboardingCubit>()
+                          .completeOnboarding();
+                      if (context.mounted) {
+                        Navigator.pushNamedAndRemoveUntil(
+                          context,
+                          AppRouter.signup,
+                          (route) => false,
                         );
                       }
-                    },
-                    child: Text(
-                      state.isLastPage ? 'Get Started' : 'Next',
-                      style: TextStyle(fontSize: 16.sp),
-                    ),
+                    } else {
+                      _pageController.nextPage(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeInOut,
+                      );
+                    }
+                  },
+                  child: Text(
+                    "Join The Movement!",
+                    style: TextStyle(fontSize: 16.sp, color: Colors.white),
                   ),
                 ),
-                SizedBox(height: 16.h),
-              ],
-            );
-          },
-        ),
+              ),
+              SizedBox(height: 4.h),
+              TextButton(
+                onPressed: () {
+                  Navigator.pushNamedAndRemoveUntil(
+                    context,
+                    AppRouter.login,
+                    (route) => false,
+                  );
+                },
+                child: Text(
+                  "Login",
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    color: Colors.black,
+                    decoration: TextDecoration.underline,
+                  ),
+                ),
+              ),
+              SizedBox(height: MediaQuery.of(context).viewPadding.bottom),
+            ],
+          );
+        },
       ),
     );
   }
 }
 
 class _OnboardingPage extends StatelessWidget {
-  final IconData icon;
+  final String svgPath;
   final String title;
   final String description;
+  final Color colorScheme;
 
   const _OnboardingPage({
-    required this.icon,
+    required this.svgPath,
     required this.title,
     required this.description,
+    required this.colorScheme,
   });
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 32.w),
+    return Container(
+      color: colorScheme,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, size: 120.sp, color: colorScheme.primary),
-          SizedBox(height: 40.h),
-          Text(
-            title,
-            style: TextStyle(
-              fontSize: 28.sp,
-              fontWeight: FontWeight.bold,
-              color: colorScheme.onSurface,
+          Expanded(flex: 5, child: SvgPicture.asset(svgPath)),
+          Expanded(
+            flex: 3,
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(52.r),
+                  topRight: Radius.circular(52.r),
+                ),
+              ),
+              child: Column(
+                children: [
+                  SizedBox(height: 28.h),
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 24.sp,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  SizedBox(height: 32.h),
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 40.w),
+                    child: Text(
+                      description,
+                      style: TextStyle(fontSize: 14.sp, color: Colors.black),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ],
+              ),
             ),
-            textAlign: TextAlign.center,
-          ),
-          SizedBox(height: 16.h),
-          Text(
-            description,
-            style: TextStyle(
-              fontSize: 16.sp,
-              color: colorScheme.onSurface.withValues(alpha: 0.7),
-            ),
-            textAlign: TextAlign.center,
           ),
         ],
       ),
