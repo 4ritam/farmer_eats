@@ -1,0 +1,25 @@
+name: farmer_eats
+description: "A new Flutter project."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.10.8
+
+dependencies:
+  flutter:
+    sdk: flutter
+  fpdart: ^1.1.0
+  flutter_bloc: ^9.1.0
+  dio: ^5.8.0
+  flutter_screenutil: ^5.9.3
+  shared_preferences: ^2.5.3
+  flutter_secure_storage: ^9.2.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
